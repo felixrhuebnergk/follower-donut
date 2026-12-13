@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habits and goals</title>
+<meta name="claude:search" content="A display-only board of daily habits grouped into morning, through the day and night, plus goal ladders for followers and monthly income and a grid of long-term dreams. Made to be embedded on a Notion homepage and glanced at every day. Bright gradients on a dark card, like a personal dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#191919;--card:#252525;--line:#333;--ink:#f6f3fb;--mute:#9d98a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h2{font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--mute);margin:0 0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:1100px;margin:0 auto;padding:20px;display:grid;gap:28px}
+.hb{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.col{background:var(--card);border-radius:16px;overflow:hidden}
+.col header{padding:12px 16px;font-weight:800;font-size:16px;color:#111}
+.col ul{list-style:none;margin:0;padding:10px 16px 14px;display:grid;gap:8px}
+.col li{display:flex;align-items:center;gap:10px}
+.col li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g);flex:none}
+.m{--g:linear-gradient(135deg,#ffb020,#ff6a3d)}.d{--g:linear-gradient(135deg,#22d3ee,#3b82f6)}.n{--g:linear-gradient(135deg,#a855ff,#6d28d9)}
+.col header{background:var(--g)}.n header{color:#fff}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.box{background:var(--card);border-radius:16px;padding:16px}
+.lad{display:flex;align-items:center;margin-top:6px}
+.st{display:grid;justify-items:center;gap:6px;flex:none;width:52px}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;color:#111}
+.st small{font-size:11px;color:var(--mute);white-space:nowrap}
+.done .dot{background:linear-gradient(135deg,#22c55e,#a3e635);border:0}
+.done small{color:var(--ink)}
+.next .dot{border-color:#ff2d6f;box-shadow:0 0 0 4px rgba(255,45,111,.2)}
+.next small{color:#ff6b9a;font-weight:700}
+.bar{flex:1;height:3px;background:var(--line);margin-bottom:20px;min-width:6px}
+.bar.on{background:#22c55e}
+.prog{margin-top:14px}
+.prog div{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#ff8a00,#ff2d6f,#d62fd6)}
+.prog p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.prog b{color:var(--ink)}
+.dr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dr span{border-radius:12px;padding:12px;font-weight:700;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.dr span.y{background:linear-gradient(135deg,#ff8a00,#ff2d6f,#d62fd6);border:0;color:#fff}
+</style>
+<main>
+<section>
+<h2>Daily habits</h2>
+<div class="hb" id="hb"></div>
+</section>
+<section>
+<h2>Goals</h2>
+<div class="gl">
+<div class="box"><b>Followers</b><div class="lad" id="fl"></div><div class="prog" id="fp"></div></div>
+<div class="box"><b>Income per month</b><div class="lad" id="il"></div></div>
+</div>
+</section>
+<section>
+<h2>Dreams</h2>
+<div class="dr" id="dr"></div>
+</section>
+</main>
+<script id="data" type="application/json">{"updated":"2026-12-13","followers":93403}</script>
+<script>
+{
+const d=JSON.parse(document.getElementById('data').textContent);
+const H=[
+ ['m','Morning',['Water + Electrolytes','Coffee','Skincare AM','Supplements','Daily Stoic page','Make bed']],
+ ['d','Through the day',['225g Protein','1 Gallon of Water','Gym/Recovery','Training','5 min meditation','Clean room']],
+ ['n','Night',['Journal','Skincare PM','8 Hrs Sleep']]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('hb').innerHTML=H.map(([c,t,l])=>`<div class="col ${c}"><header>${t}</header><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+const lad=(id,steps,hit)=>{
+ const nx=steps.findIndex((s,i)=>!hit(s,i));
+ document.getElementById(id).innerHTML=steps.map((s,i)=>{
+  const ok=hit(s,i),cls=ok?'done':i===nx?'next':'';
+  const bar=i?`<div class="bar${ok?' on':''}"></div>`:'';
+  return bar+`<div class="st ${cls}"><div class="dot">${ok?'✓':''}</div><small>${s.l}</small></div>`;
+ }).join('');
+ return nx;
+};
+const F=[5e3,1e4,25e3,5e4,1e5,25e4].map(v=>({v,l:v>=1e3?v/1e3+'K':v}));
+const f=Number(d.followers)||0;
+const nx=lad('fl',F,s=>f>=s.v);
+if(nx>=0){
+ const lo=nx?F[nx-1].v:0,hi=F[nx].v,p=Math.max(0,Math.min(100,(f-lo)/(hi-lo)*100));
+ document.getElementById('fp').innerHTML=`<div><i style="width:${p.toFixed(1)}%"></i></div><p><b>${f.toLocaleString('en-US')}</b> total followers · ${(hi-f).toLocaleString('en-US')} to ${F[nx].l}</p>`;
+}
+const I=[{l:'$1K',ok:1},{l:'$5K'},{l:'$10K'},{l:'$25K'},{l:'$50K'}];
+lad('il',I,s=>!!s.ok);
+const D=[['Sponsored Athlete',1],['Professional Contract'],['College Degree'],['Dream Car'],['High Rise Apt'],['Travel the World'],['Maxed Roth IRA'],['Retire Parents']];
+document.getElementById('dr').innerHTML=D.map(([t,y])=>`<span class="${y?'y':''}">${y?'✓ ':''}${esc(t)}</span>`).join('');
+}
+</script>
+</body>
+</html>
