@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money donut</title>
+<meta name="claude:search" content="A compact donut chart of money split between a checking and a savings account, with the combined total in the center. Made to be embedded on a Notion homepage and glanced at. Bright colors on a dark card, like a personal finance widget.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#191919;--card:#252525;--ink:#f6f3fb;--mute:#a59fb3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Montserrat,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.w{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;padding:20px;min-height:100vh}
+.d{position:relative;width:min(260px,80vw);aspect-ratio:1}
+.d svg{width:100%;height:100%;display:block;overflow:visible}
+.c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.c b{font-size:clamp(20px,6vw,28px);font-weight:800;letter-spacing:-0.5px;line-height:1}
+.c span{color:var(--mute);font-size:11px;margin-top:4px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;min-width:200px}
+li{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 14px}
+li i{width:14px;height:14px;border-radius:50%}
+li em{font-style:normal;font-weight:700}
+li strong{font-weight:800;font-variant-numeric:tabular-nums}
+.u{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px}
+</style>
+<main class="w">
+<div class="d">
+<svg id="ring" viewBox="0 0 200 200" role="img" aria-label="Money by account">
+<defs>
+<linearGradient id="ck" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><linearGradient id="sv" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#a3e635"/></linearGradient>
+</defs>
+</svg>
+<div class="c"><b id="total"></b><span>total</span></div>
+</div>
+<ul id="list"></ul>
+<p class="u" id="upd"></p>
+</main>
+<script id="data" type="application/json">{"updated":"2026-12-13","checking":95.13,"savings":1509.68}</script>
+<script>
+{
+const d=JSON.parse(document.getElementById('data').textContent);
+const P=[
+ {k:'checking',n:'Checking',fill:'url(#ck)',dot:'linear-gradient(135deg,#3b82f6,#22d3ee)'},
+ {k:'savings',n:'Savings',fill:'url(#sv)',dot:'linear-gradient(135deg,#22c55e,#a3e635)'}
+];
+const fmt=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rows=P.map(p=>({...p,v:Math.max(0,Number(d[p.k])||0)}));
+const total=rows.reduce((s,r)=>s+r.v,0);
+document.getElementById('total').textContent=fmt(total);
+const ns='http://www.w3.org/2000/svg',svg=document.getElementById('ring');
+const R=82,r=56,cx=100,cy=100,MIN=5,GAP=1.6;
+let shown=rows.map(x=>x.v?Math.max(x.v/total*360,MIN):0);
+const extra=shown.reduce((s,a)=>s+a,0)-360;
+const big=shown.indexOf(Math.max(...shown));
+shown[big]-=extra;
+const pt=(rad,a)=>[cx+rad*Math.sin(a*Math.PI/180),cy-rad*Math.cos(a*Math.PI/180)];
+let a0=0;
+rows.forEach((x,i)=>{
+ const sw=shown[i];if(!sw)return;
+ const s=a0+GAP/2,e=a0+sw-GAP/2,l=e-s>180?1:0;
+ const [x1,y1]=pt(R,s),[x2,y2]=pt(R,e),[x3,y3]=pt(r,e),[x4,y4]=pt(r,s);
+ const p=document.createElementNS(ns,'path');
+ p.setAttribute('d',`M${x1} ${y1}A${R} ${R} 0 ${l} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${l} 0 ${x4} ${y4}Z`);
+ p.setAttribute('fill',x.fill);
+ const t=document.createElementNS(ns,'title');t.textContent=`${x.n}: ${fmt(x.v)}`;p.appendChild(t);
+ svg.appendChild(p);
+ a0+=sw;
+});
+const ul=document.getElementById('list');
+rows.forEach(x=>{
+ const li=document.createElement('li');
+ const i=document.createElement('i');i.style.background=x.dot;
+ const em=document.createElement('em');em.textContent=x.n;
+ const st=document.createElement('strong');st.textContent=fmt(x.v);
+ li.append(i,em,st);ul.appendChild(li);
+});
+const [Y,M,D]=String(d.updated).split('-').map(Number);
+if(Y)document.getElementById('upd').textContent='Updated '+new Date(Y,M-1,D).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+</script>
+</body>
+</html>
