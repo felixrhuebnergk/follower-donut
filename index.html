@@ -41,8 +41,10 @@ li strong{font-weight:800;font-variant-numeric:tabular-nums}
 <ul id="list"></ul>
 <p class="u" id="upd"></p>
 </main>
+<script id="data" type="application/json">{"updated":"2026-12-13","instagram":59406,"tiktok":33213,"youtube":719,"facebook":65}</script>
 <script>
-fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
+{
+const d=JSON.parse(document.getElementById('data').textContent);
 const P=[
  {k:'instagram',n:'Instagram',fill:'url(#ig)',dot:'linear-gradient(135deg,#ff8a00,#ff2d6f,#d62fd6)'},
  {k:'tiktok',n:'TikTok',fill:'#a855ff',dot:'#a855ff'},
@@ -82,7 +84,7 @@ rows.forEach(x=>{
 });
 const [Y,M,D]=String(d.updated).split('-').map(Number);
 if(Y)document.getElementById('upd').textContent='Updated '+new Date(Y,M-1,D).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-}).catch(()=>{document.getElementById('upd').textContent='Could not load follower counts';});
+}
 </script>
 </body>
 </html>
